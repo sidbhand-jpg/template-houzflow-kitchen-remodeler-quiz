@@ -1,207 +1,218 @@
-# 🖌️ Painting Company Quiz Funnel
+# 🎨 Painting Quiz Funnel
 
-A **prospective-funnel style quiz** for painting companies — built with vanilla HTML/CSS/JS, zero dependencies, and fully configurable via a single `config.js` file.
+A mobile-first lead generation quiz funnel for painting contractors. Collects qualified leads through a 6-step quiz and sends them to your webhook (e.g. GoHighLevel, Zapier, Make, n8n).
 
-Inspired by tools like **ClickFunnels**, **Typeform**, and **Bucket.io**, this funnel walks prospects through a multi-step quiz, collects their contact info, and sends everything to a webhook of your choice (Zapier, Make, GoHighLevel, custom API, etc.).
+**Live flow:** Hero page → 6-step quiz → Thank you page with Call Now button.
 
 ---
 
-## 📁 Project Structure
+## 📁 File Structure
 
 ```
-painting-quiz-funnel/
-├── index.html        ← The entire quiz funnel (single-page)
-├── config.js         ← ✏️  ALL your customisation lives here
-└── README.md
+painting-funnel/
+├── index.html        ← Main HTML (do not edit)
+├── config.js         ← ✅ YOUR ONLY FILE TO EDIT
+├── css/
+│   └── styles.css    ← All styles (do not edit)
+└── js/
+    └── funnel.js     ← Quiz engine (do not edit)
 ```
 
 ---
 
 ## ⚡ Quick Start
 
-1. **Clone the repo**
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/painting-quiz-funnel.git
-   cd painting-quiz-funnel
-   ```
-
-2. **Open `config.js`** and fill in your details:
-   - Business name, phone, logo URL
-   - Brand colors
-   - Webhook URL
-   - Quiz questions & options
-
-3. **Open `index.html`** in a browser — it works with zero build tools.
-
-4. **Deploy** to any static host (see Deployment section below).
+1. **Clone or download** this repo
+2. Open **`config.js`** and fill in your details (see below)
+3. Deploy the folder to any static host (see [Deployment](#-deployment))
+4. Done — your funnel is live ✅
 
 ---
 
-## ✏️ Configuration Reference (`config.js`)
+## ⚙️ Configuration (`config.js`)
 
-Everything is controlled from `config.js`. No need to touch `index.html`.
+> **This is the only file you need to edit.** Everything — colors, copy, quiz questions, phone number, webhook — is controlled from here.
 
-### Business Identity
+### Business Info
 ```js
-businessName: "ProColor Painting Co.",
-tagline:      "Premium Painting. Lasting Impressions.",
-phone:        "(555) 012-3456",
-email:        "hello@procolorpainting.com",
-website:      "https://procolorpainting.com",
+businessName: "PaintPro",
+logoUrl: "",          // URL to your logo image, or leave blank for emoji
 ```
 
-### Logo
+### Integrations
 ```js
-logoUrl:    "",   // URL or relative path. Leave "" to show businessName text instead.
-logoAlt:    "ProColor Painting Co. Logo",
-logoHeight: 44,   // height in pixels
+webhookUrl: "https://your-webhook-url.com/painting-leads",
+redirectUrl: "",      // Optional: redirect after submit (leave blank to stay on thank-you)
+```
+
+The webhook receives a `POST` request with JSON:
+```json
+{
+  "project_type": "Interior Painting",
+  "area_size": "3–5 Rooms",
+  "current_condition": "Good",
+  "timeline": "Next Month",
+  "budget": "$1,000 – $3,000",
+  "name": "John Smith",
+  "phone": "+15551234567",
+  "email": "john@example.com",
+  "zip": "90210",
+  "submitted_at": "2026-05-07T10:30:00.000Z",
+  "source": "https://yoursite.com/",
+  "business": "PaintPro"
+}
+```
+
+### Phone Number (Thank-You Page)
+```js
+phone: {
+  display: "(555) 123-4567",          // Shown on the button
+  tel: "+15551234567",                // Dialable format (include country code)
+  businessHoursText: "Want to speak to someone right now? ...",
+  businessHours: "Mon–Fri: 8am – 6pm  •  Sat: 9am – 3pm",
+},
 ```
 
 ### Colors
 ```js
 colors: {
-  primary:       "#D4541A",   // Main buttons, progress bar
-  primaryDark:   "#AA3F10",   // Hover states
-  secondary:     "#1A2744",   // Header background
-  accent:        "#F5C842",   // Star ratings, badges
-  background:    "#F7F4EF",   // Page background
-  // ... (see config.js for all options)
-}
+  primary:     "#1E6BFF",   // Buttons, progress bar, links
+  primaryDark: "#0F52D9",   // Button hover
+  accent:      "#FF6B1E",   // Call Now button
+  bg:          "#F0F4FF",   // Page background
+  card:        "#ffffff",   // Card backgrounds
+  text:        "#0D1B2A",   // Body text
+  muted:       "#5A6A7E",   // Hints and labels
+  border:      "#DDE3F0",   // Borders and dividers
+},
 ```
 
-### Webhook
+### Hero Page
 ```js
-webhook: {
-  url:    "YOUR_WEBHOOK_URL_HERE",   // Replace with Zapier / Make / GHL / custom
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    // "Authorization": "Bearer YOUR_TOKEN",  // uncomment if needed
-  },
-  includeMetadata: true,   // sends timestamp, page URL, referrer
-}
+hero: {
+  badge:             "Local Discount Available",
+  headline:          "See If Your Painting Project Qualifies For Our",
+  headlineHighlight: "Local Discount",       // Shown in brand color
+  sub:               "Answer 6 quick questions...",
+  image:             "https://...",          // Hero photo URL
+  ctaText:           "Start My Free Quote",
+  disclaimer:        "Takes < 60 Seconds  •  Free Quote  •  No Obligation",
+  trustBadges:       ["⭐ Top Rated", "🛡️ Licensed & Insured", "✅ 500+ Projects"],
+},
 ```
 
 ### Quiz Steps
-Add, remove, or reorder steps freely:
+Each step has a `type`:
+- **`"single"`** — clickable option cards that auto-advance on selection
+- **`"contact"`** — name / phone / email / zip input fields
+
+You can add, remove, or reorder steps freely. The progress bar updates automatically.
+
 ```js
-steps: [
+quiz: [
   {
-    id:       "project_type",          // Used as the key in webhook payload
-    question: "What type of project?",
-    icon:     "🏠",
-    type:     "single",                // "single" = pick one | "multi" = pick many
+    id: "project_type",          // Used as the key in the webhook payload
+    emoji: "🎨",
+    question: "What type of painting project do you need?",
+    hint: "Select the option that best describes your project.",
+    type: "single",
     options: [
-      { value: "interior", label: "Interior Painting", icon: "🛋️" },
+      { icon: "🏠", label: "Interior Painting", sub: "Rooms, ceilings, trim" },
       // ...
     ],
   },
   // ...
-]
+  {
+    id: "contact",
+    emoji: "📋",
+    question: "Where should we send your quote?",
+    hint: "We'll reach out within 24 hours — no spam, ever.",
+    type: "contact",    // No options needed for contact step
+  },
+],
 ```
 
-### Lead Form Fields
-Toggle fields on/off and set required/optional:
+### Thank-You Page
 ```js
-form: {
-  fields: {
-    name:    { show: true, required: true,  label: "Full Name",    placeholder: "Jane Smith" },
-    email:   { show: true, required: true,  label: "Email",        placeholder: "jane@example.com" },
-    phone:   { show: true, required: true,  label: "Phone Number", placeholder: "(555) 000-0000" },
-    address: { show: true, required: false, label: "Project Address (optional)", placeholder: "123 Main St" },
-  },
-  consentText: "By submitting this form you agree to be contacted...",
-}
+thankYou: {
+  headline: "You're All Set! 🎉",
+  sub: "We've received your details...",
+  nextSteps: [
+    "Our team reviews your project details",
+    "We prepare a customized quote for you",
+    "You receive a call or text within 24 hours",
+  ],
+},
 ```
 
 ---
 
-## 📦 Webhook Payload
+## 🚀 Deployment
 
-On submission the funnel POSTs JSON to your webhook:
+The funnel is pure HTML/CSS/JS — no build step required.
 
-```json
-{
-  "source":   "quiz_funnel",
-  "business": "ProColor Painting Co.",
-  "answers": {
-    "project_type":     "interior",
-    "property_size":    "medium",
-    "surface_condition":"minor",
-    "services_needed":  ["color_consult", "trim_doors"],
-    "timeline":         "1_month",
-    "budget":           "3k_7k"
-  },
-  "contact": {
-    "name":    "Jane Smith",
-    "email":   "jane@example.com",
-    "phone":   "(555) 123-4567",
-    "address": "123 Main St, Springfield"
-  },
-  "meta": {
-    "timestamp": "2025-08-14T10:23:45.123Z",
-    "pageUrl":   "https://procolorpainting.com/estimate",
-    "referrer":  "https://google.com"
-  }
-}
-```
+### GitHub Pages (free)
+1. Push this folder to a GitHub repo
+2. Go to **Settings → Pages**
+3. Set source to `main` branch, `/ (root)`
+4. Your funnel is live at `https://yourusername.github.io/your-repo/`
 
-> **Dev mode:** If `webhook.url` is still `"WEBHOOK_URL_PLACEHOLDER"`, the funnel will skip the network call, log the payload to the browser console, and show the thank-you screen — so you can test the full flow without a real endpoint.
+### Netlify (free, drag & drop)
+1. Go to [netlify.com](https://netlify.com) and sign in
+2. Drag the `painting-funnel/` folder onto the deploy zone
+3. Done — live in seconds
 
----
-
-## 🌐 Deployment
-
-### Netlify (recommended — free)
+### Vercel (free)
 ```bash
-# Drag-and-drop the folder at app.netlify.com/drop
-# OR use Netlify CLI:
-npx netlify-cli deploy --prod --dir .
+npm i -g vercel
+cd painting-funnel
+vercel
 ```
 
-### Vercel
-```bash
-npx vercel --prod
-```
-
-### GitHub Pages
-1. Push to GitHub
-2. Go to **Settings → Pages → Source: main branch / root**
-3. Your funnel will be live at `https://YOUR_USERNAME.github.io/painting-quiz-funnel/`
-
-### Any web host / cPanel
-Upload `index.html` and `config.js` to your `public_html` folder. Done.
+### Custom Domain
+Point any static host or CDN to the `painting-funnel/` folder. No server-side code needed.
 
 ---
 
 ## 🔗 Webhook Integrations
 
-| Platform | How to get the URL |
+| Platform | How to get your webhook URL |
 |---|---|
-| **Zapier** | Create a Zap → Trigger: Webhooks by Zapier → Catch Hook → copy URL |
-| **Make (Integromat)** | Create a scenario → Webhooks module → Custom Webhook → copy URL |
-| **GoHighLevel** | Settings → Integrations → Webhooks → Add Webhook |
-| **n8n** | Add Webhook node → copy the test/production URL |
-| **Custom API** | Any POST endpoint that accepts JSON |
+| **GoHighLevel** | Automation → Add Trigger → Webhook → Copy URL |
+| **Zapier** | Create Zap → Trigger: Webhooks by Zapier → Catch Hook |
+| **Make (Integromat)** | Create scenario → Webhooks → Custom webhook |
+| **n8n** | Add node → Webhook → Copy production URL |
 
 ---
 
-## 🎨 Customisation Tips
+## 🔧 Customizing Quiz Questions
 
-- **Change fonts**: Update `fonts.heading` and `fonts.body` in `config.js` to any [Google Fonts](https://fonts.google.com) name.
-- **Add/remove quiz steps**: Edit the `steps` array in `config.js`.
-- **Change the number of form fields**: Toggle `show: false` for any field you don't need.
-- **A/B test headlines**: Swap `quiz.headline` and `quiz.subheadline` in `config.js`.
-- **Multi-language**: Replace all string values in `config.js` with your translated copy.
+To **add a step**, copy an existing step object in `config.js` and add it to the `quiz` array:
+```js
+{
+  id: "preferred_color",
+  emoji: "🎨",
+  question: "Do you have colors in mind?",
+  hint: "Just a rough idea is fine.",
+  type: "single",
+  options: [
+    { icon: "✅", label: "Yes, I know what I want", sub: "" },
+    { icon: "🤔", label: "Still deciding",           sub: "We can help!" },
+    { icon: "❓", label: "No preference",             sub: "We'll guide you" },
+  ],
+},
+```
+
+To **remove a step**, delete its object from the array. The step count and progress bar update automatically.
 
 ---
 
-## 📋 Browser Support
+## 📱 Browser Support
 
-Works in all modern browsers (Chrome, Firefox, Safari, Edge). No polyfills needed — uses only `fetch`, `async/await`, and CSS custom properties, all baseline-supported since 2017.
+Works on all modern browsers (Chrome, Safari, Firefox, Edge) and mobile devices. No dependencies or build tools required.
 
 ---
 
 ## 📄 License
 
-MIT — free for commercial and personal use.
+MIT — use freely for client projects.
