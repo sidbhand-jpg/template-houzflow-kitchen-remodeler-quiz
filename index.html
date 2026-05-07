@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-title">Painting Estimate Quiz</title>
+
+  <!-- Google Fonts — overridden by config.js if different fonts chosen -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link id="google-fonts-link"
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap"
+        rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       CSS CUSTOM PROPERTIES — injected by config.js at runtime
+       Default values below are fallbacks only.
+    ========================================================= */
+    :root {
+      --clr-primary:        #D4541A;
+      --clr-primary-dark:   #AA3F10;
+      --clr-secondary:      #1A2744;
+      --clr-secondary-lt:   #243562;
+      --clr-accent:         #F5C842;
+      --clr-bg:             #F7F4EF;
+      --clr-surface:        #FFFFFF;
+      --clr-text:           #1A1A1A;
+      --clr-text-muted:     #5A5A5A;
+      --clr-border:         #E2DDD6;
+      --clr-success:        #2E7D32;
+      --clr-error:          #C62828;
+      --font-heading:       'Playfair Display', Georgia, serif;
+      --font-body:          'DM Sans', system-ui, sans-serif;
+      --radius-sm:          8px;
+      --radius-md:          14px;
+      --radius-lg:          24px;
+      --shadow-card:        0 4px 24px rgba(0,0,0,.08);
+      --shadow-btn:         0 4px 14px rgba(212,84,26,.35);
+      --transition:         0.22s cubic-bezier(.4,0,.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--clr-bg);
+      color: var(--clr-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .site-header {
+      background: var(--clr-secondary);
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,.25);
+    }
+    .site-header .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .site-header .logo-img { height: 44px; width: auto; }
+    .site-header .logo-text {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      color: #fff;
+      letter-spacing: -.01em;
+    }
+    .site-header .header-phone {
+      font-size: .9rem;
+      color: rgba(255,255,255,.75);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color var(--transition);
+    }
+    .site-header .header-phone:hover { color: var(--clr-accent); }
+
+    /* ---- Hero ---- */
+    .hero {
+      background: linear-gradient(135deg, var(--clr-secondary) 0%, var(--clr-secondary-lt) 100%);
+      padding: 52px 24px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245,200,66,.15);
+      border: 1px solid rgba(245,200,66,.4);
+      color: var(--clr-accent);
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-family: var(--font-heading);
+      font-size: clamp(1.65rem, 4vw, 2.5rem);
+      color: #fff;
+      line-height: 1.2;
+      max-width: 640px;
+      margin: 0 auto 14px;
+    }
+    .hero p {
+      color: rgba(255,255,255,.72);
+      font-size: 1rem;
+      max-width: 500px;
+      margin: 0 auto 24px;
+      line-height: 1.6;
+    }
+    .social-proof {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(6px);
+      padding: 10px 20px;
+      border-radius: 999px;
+    }
+    .social-proof .stars { color: var(--clr-accent); font-size: 1rem; }
+    .social-proof span {
+      color: rgba(255,255,255,.85);
+      font-size: .85rem;
+      font-weight: 500;
+    }
+
+    /* ---- Quiz Card ---- */
+    .quiz-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px 60px;
+    }
+    .quiz-card {
+      background: var(--clr-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      width: 100%;
+      max-width: 680px;
+      overflow: hidden;
+    }
+
+    /* ---- Progress ---- */
+    .progress-header {
+      padding: 20px 28px 0;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .progress-label {
+      font-size: .82rem;
+      color: var(--clr-text-muted);
+      font-weight: 500;
+    }
+    .progress-pct {
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--clr-primary);
+    }
+    .progress-track {
+      height: 6px;
+      background: var(--clr-border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--clr-primary), var(--clr-accent));
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ---- Step ---- */
+    .step {
+      padding: 28px 28px 32px;
+      display: none;
+    }
+    .step.active { display: block; animation: fadeSlide .3s ease both; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .step-icon {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .step h2 {
+      font-family: var(--font-heading);
+      font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+      color: var(--clr-text);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+    .step-hint {
+      font-size: .85rem;
+      color: var(--clr-text-muted);
+      margin-bottom: 22px;
+    }
+
+    /* ---- Options Grid ---- */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .option-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      background: var(--clr-bg);
+      border: 2px solid var(--clr-border);
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color var(--transition), background var(--transition), transform var(--transition), box-shadow var(--transition);
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .option-btn:hover {
+      border-color: var(--clr-primary);
+      background: rgba(212,84,26,.04);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(212,84,26,.12);
+    }
+    .option-btn.selected {
+      border-color: var(--clr-primary);
+      background: rgba(212,84,26,.06);
+      box-shadow: 0 0 0 3px rgba(212,84,26,.15);
+    }
+    .option-btn.selected::after {
+      content: "✓";
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-size: .75rem;
+      font-weight: 700;
+      color: var(--clr-primary);
+    }
+    .option-icon { font-size: 1.4rem; }
+    .option-label { font-size: .88rem; font-weight: 600; color: var(--clr-text); line-height: 1.3; }
+
+    /* ---- Navigation ---- */
+    .step-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      gap: 12px;
+    }
+    .btn-back {
+      background: none;
+      border: 2px solid var(--clr-border);
+      color: var(--clr-text-muted);
+      font-family: var(--font-body);
+      font-size: .9rem;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition);
+    }
+    .btn-back:hover { border-color: var(--clr-text); color: var(--clr-text); }
+    .btn-next {
+      background: var(--clr-primary);
+      color: #fff;
+      border: none;
+      font-family: var(--font-body);
+      font-size: .95rem;
+      font-weight: 600;
+      padding: 12px 28px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background var(--transition), box-shadow var(--transition), transform var(--transition);
+      box-shadow: var(--shadow-btn);
+      flex: 1;
+      max-width: 260px;
+    }
+    .btn-next:hover:not(:disabled) {
+      background: var(--clr-primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(212,84,26,.4);
+    }
+    .btn-next:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+    /* ---- Lead Form (last step) ---- */
+    .form-grid { display: grid; gap: 14px; }
+    .field-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .field-wrap label { font-size: .82rem; font-weight: 600; color: var(--clr-text-muted); }
+    .field-wrap input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--clr-border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: .95rem;
+      color: var(--clr-text);
+      background: var(--clr-bg);
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+    .field-wrap input:focus {
+      border-color: var(--clr-primary);
+      box-shadow: 0 0 0 3px rgba(212,84,26,.12);
+    }
+    .field-wrap input.error-field { border-color: var(--clr-error); }
+    .error-msg { font-size: .78rem; color: var(--clr-error); margin-top: 2px; }
+    .consent-text {
+      font-size: .76rem;
+      color: var(--clr-text-muted);
+      line-height: 1.5;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .btn-submit {
+      width: 100%;
+      background: var(--clr-primary);
+      color: #fff;
+      border: none;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 15px 28px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+      margin-top: 18px;
+      letter-spacing: .01em;
+    }
+    .btn-submit:hover:not(:disabled) {
+      background: var(--clr-primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(212,84,26,.4);
+    }
+    .btn-submit:disabled { opacity: .6; cursor: not-allowed; }
+
+    /* ---- Thank You ---- */
+    #screen-thankyou {
+      display: none;
+      padding: 48px 28px;
+      text-align: center;
+    }
+    #screen-thankyou.active { display: block; animation: fadeSlide .4s ease both; }
+    .ty-icon { font-size: 3.5rem; margin-bottom: 16px; }
+    .ty-headline {
+      font-family: var(--font-heading);
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      color: var(--clr-text);
+      margin-bottom: 12px;
+    }
+    .ty-message { color: var(--clr-text-muted); line-height: 1.7; max-width: 420px; margin: 0 auto 28px; }
+    .ty-contact {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .ty-contact a {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 22px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: .9rem;
+      text-decoration: none;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .ty-contact a:hover { transform: translateY(-2px); }
+    .ty-contact .btn-call {
+      background: var(--clr-primary);
+      color: #fff;
+      box-shadow: var(--shadow-btn);
+    }
+    .ty-contact .btn-web {
+      background: var(--clr-bg);
+      border: 2px solid var(--clr-border);
+      color: var(--clr-text);
+    }
+
+    /* ---- Spinner ---- */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1a1a1a;
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: var(--radius-sm);
+      font-size: .88rem;
+      font-weight: 500;
+      z-index: 9999;
+      transition: transform .35s cubic-bezier(.4,0,.2,1), opacity .35s;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast.success { background: var(--clr-success); }
+    .toast.error   { background: var(--clr-error); }
+
+    /* ---- Footer ---- */
+    .site-footer {
+      background: var(--clr-secondary);
+      color: rgba(255,255,255,.45);
+      text-align: center;
+      padding: 18px 24px;
+      font-size: .78rem;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 520px) {
+      .hero { padding: 36px 18px 28px; }
+      .step, .progress-header { padding-left: 18px; padding-right: 18px; }
+      .options-grid { grid-template-columns: 1fr 1fr; }
+      #screen-thankyou { padding: 36px 18px; }
+    }
+    @media (max-width: 360px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== HEADER ==================== -->
+<header class="site-header">
+  <a class="logo-wrap" id="header-logo-link" href="#">
+    <img id="header-logo-img" class="logo-img" src="" alt="" style="display:none" />
+    <span class="logo-text" id="header-logo-text"></span>
+  </a>
+  <a class="header-phone" id="header-phone" href="#">
+    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round"
+        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13
+           a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0
+           01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 7V5z"/>
+    </svg>
+    <span id="header-phone-text"></span>
+  </a>
+</header>
+
+<!-- ==================== HERO ==================== -->
+<section class="hero">
+  <div class="hero-badge">🖌️ Free Estimate &nbsp;·&nbsp; No Obligation</div>
+  <h1 id="hero-headline"></h1>
+  <p id="hero-sub"></p>
+  <div class="social-proof" id="social-proof-block">
+    <span class="stars" id="stars-display"></span>
+    <span id="social-proof-text"></span>
+  </div>
+</section>
+
+<!-- ==================== QUIZ ==================== -->
+<main class="quiz-wrap">
+  <div class="quiz-card" id="quiz-card">
+
+    <!-- Progress bar -->
+    <div class="progress-header">
+      <div class="progress-meta">
+        <span class="progress-label" id="progress-label">Step 1 of 6</span>
+        <span class="progress-pct" id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Steps injected by JS -->
+    <div id="steps-container"></div>
+
+    <!-- Lead form step -->
+    <div class="step" id="step-lead-form">
+      <span class="step-icon">📋</span>
+      <h2>Almost there — where should we send your estimate?</h2>
+      <p class="step-hint">We'll review your answers and follow up within 1 business day.</p>
+      <div class="form-grid" id="lead-form-grid"></div>
+      <button class="btn-submit" id="btn-submit" type="button"></button>
+      <p class="consent-text" id="consent-text"></p>
+    </div>
+
+    <!-- Thank-you screen -->
+    <div id="screen-thankyou">
+      <div class="ty-icon">🎨</div>
+      <h2 class="ty-headline" id="ty-headline"></h2>
+      <p class="ty-message" id="ty-message"></p>
+      <div class="ty-contact" id="ty-contact"></div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="site-footer">
+  <span id="footer-text"></span>
+</footer>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<!-- ============ CONFIG + APP SCRIPTS ============ -->
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* -------------------------------------------------------
+     1. Apply config to CSS variables & static DOM nodes
+  ------------------------------------------------------- */
+  function applyConfig(cfg) {
+    const root = document.documentElement;
+    const c = cfg.colors;
+    const cssVars = {
+      '--clr-primary':       c.primary,
+      '--clr-primary-dark':  c.primaryDark,
+      '--clr-secondary':     c.secondary,
+      '--clr-secondary-lt':  c.secondaryLight,
+      '--clr-accent':        c.accent,
+      '--clr-bg':            c.background,
+      '--clr-surface':       c.surface,
+      '--clr-text':          c.textPrimary,
+      '--clr-text-muted':    c.textSecondary,
+      '--clr-border':        c.border,
+      '--clr-success':       c.success,
+      '--clr-error':         c.error,
+    };
+    Object.entries(cssVars).forEach(([k, v]) => root.style.setProperty(k, v));
+
+    // Fonts — rebuild Google Fonts link
+    const fontLink = document.getElementById('google-fonts-link');
+    const hf = cfg.fonts.heading.replace(/ /g, '+');
+    const bf = cfg.fonts.body.replace(/ /g, '+');
+    fontLink.href = `https://fonts.googleapis.com/css2?family=${hf}:wght@600;700&family=${bf}:wght@400;500;600&display=swap`;
+    root.style.setProperty('--font-heading', `'${cfg.fonts.heading}', Georgia, serif`);
+    root.style.setProperty('--font-body',    `'${cfg.fonts.body}', system-ui, sans-serif`);
+
+    // Page title
+    document.getElementById('page-title').textContent = `${cfg.businessName} — Free Estimate`;
+
+    // Header
+    const logoImg  = document.getElementById('header-logo-img');
+    const logoText = document.getElementById('header-logo-text');
+    const logoLink = document.getElementById('header-logo-link');
+    logoLink.href  = cfg.website || '#';
+    if (cfg.logoUrl) {
+      logoImg.src     = cfg.logoUrl;
+      logoImg.alt     = cfg.logoAlt;
+      logoImg.style.height  = cfg.logoHeight + 'px';
+      logoImg.style.display = 'block';
+      logoText.style.display = 'none';
+    } else {
+      logoText.textContent = cfg.businessName;
+    }
+    const phoneEl = document.getElementById('header-phone');
+    const phoneTxt = document.getElementById('header-phone-text');
+    if (cfg.phone) {
+      phoneEl.href = 'tel:' + cfg.phone.replace(/\D/g, '');
+      phoneTxt.textContent = cfg.phone;
+    } else {
+      phoneEl.style.display = 'none';
+    }
+
+    // Hero
+    document.getElementById('hero-headline').textContent = cfg.quiz.headline;
+    document.getElementById('hero-sub').textContent      = cfg.quiz.subheadline;
+    const sp = cfg.quiz.socialProof;
+    const spBlock = document.getElementById('social-proof-block');
+    if (sp && sp.show) {
+      document.getElementById('stars-display').textContent   = '★'.repeat(5);
+      document.getElementById('social-proof-text').textContent =
+        `${sp.rating} · ${sp.reviewCount} ${sp.label}`;
+    } else {
+      spBlock.style.display = 'none';
+    }
+
+    // Footer
+    document.getElementById('footer-text').textContent =
+      `© ${new Date().getFullYear()} ${cfg.businessName}. All rights reserved.`;
+  }
+
+  /* -------------------------------------------------------
+     2. Build quiz step DOM from config steps
+  ------------------------------------------------------- */
+  function buildSteps(cfg) {
+    const container = document.getElementById('steps-container');
+    cfg.steps.forEach((step, idx) => {
+      const div = document.createElement('div');
+      div.className = 'step';
+      div.id = `step-${idx}`;
+      div.dataset.stepIdx  = idx;
+      div.dataset.stepId   = step.id;
+      div.dataset.stepType = step.type;
+
+      const optionsHtml = step.options.map(opt => `
+        <button type="button" class="option-btn" data-value="${opt.value}">
+          ${opt.icon ? `<span class="option-icon">${opt.icon}</span>` : ''}
+          <span class="option-label">${opt.label}</span>
+        </button>`).join('');
+
+      div.innerHTML = `
+        ${step.icon ? `<span class="step-icon">${step.icon}</span>` : ''}
+        <h2>${step.question}</h2>
+        <p class="step-hint">${step.type === 'multi' ? 'Select all that apply.' : 'Choose one option.'}</p>
+        <div class="options-grid">${optionsHtml}</div>
+        <div class="step-nav">
+          ${idx > 0
+            ? `<button type="button" class="btn-back" data-action="back">← Back</button>`
+            : '<span></span>'}
+          <button type="button" class="btn-next" data-action="next" disabled>
+            ${idx < cfg.steps.length - 1 ? 'Continue →' : 'Almost done →'}
+          </button>
+        </div>`;
+
+      container.appendChild(div);
+    });
+  }
+
+  /* -------------------------------------------------------
+     3. Build lead form from config.form.fields
+  ------------------------------------------------------- */
+  function buildLeadForm(cfg) {
+    const grid = document.getElementById('lead-form-grid');
+    const f = cfg.form.fields;
+    Object.entries(f).forEach(([key, field]) => {
+      if (!field.show) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'field-wrap';
+      wrap.innerHTML = `
+        <label for="field-${key}">${field.label}${field.required ? ' *' : ''}</label>
+        <input type="${key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'}"
+               id="field-${key}" name="${key}"
+               placeholder="${field.placeholder}"
+               ${field.required ? 'required' : ''} />
+        <span class="error-msg" id="err-${key}"></span>`;
+      grid.appendChild(wrap);
+    });
+    document.getElementById('btn-submit').textContent = cfg.quiz.ctaLabel;
+    document.getElementById('consent-text').textContent = cfg.form.consentText;
+  }
+
+  /* -------------------------------------------------------
+     4. Build thank-you screen
+  ------------------------------------------------------- */
+  function buildThankYou(cfg) {
+    document.getElementById('ty-headline').textContent = cfg.quiz.thankYouHeadline;
+    document.getElementById('ty-message').textContent  = cfg.quiz.thankYouMessage;
+    const contact = document.getElementById('ty-contact');
+    if (cfg.phone) {
+      const a = document.createElement('a');
+      a.className = 'btn-call';
+      a.href = 'tel:' + cfg.phone.replace(/\D/g, '');
+      a.innerHTML = `📞 ${cfg.phone}`;
+      contact.appendChild(a);
+    }
+    if (cfg.website) {
+      const a = document.createElement('a');
+      a.className = 'btn-web';
+      a.href = cfg.website;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.innerHTML = '🌐 Visit Our Website';
+      contact.appendChild(a);
+    }
+  }
+
+  /* -------------------------------------------------------
+     5. Quiz state & navigation
+  ------------------------------------------------------- */
+  const answers = {};    // { stepId: value | value[] }
+  let currentStep = 0;   // 0 = first quiz step; cfg.steps.length = lead form
+  let totalSteps;        // quiz steps + lead form step
+
+  function getStepEl(idx) {
+    if (idx < window.FUNNEL_CONFIG.steps.length) return document.getElementById(`step-${idx}`);
+    return document.getElementById('step-lead-form');
+  }
+
+  function updateProgress() {
+    const cfg = window.FUNNEL_CONFIG;
+    totalSteps = cfg.steps.length + 1; // +1 for lead form
+    const pct  = Math.round((currentStep / totalSteps) * 100);
+    document.getElementById('progress-fill').style.width  = pct + '%';
+    document.getElementById('progress-pct').textContent   = pct + '%';
+    document.getElementById('progress-label').textContent =
+      `Step ${currentStep + 1} of ${totalSteps}`;
+  }
+
+  function showStep(idx) {
+    const cfg = window.FUNNEL_CONFIG;
+    // Hide all quiz steps
+    cfg.steps.forEach((_, i) => {
+      const el = document.getElementById(`step-${i}`);
+      if (el) el.classList.remove('active');
+    });
+    document.getElementById('step-lead-form').classList.remove('active');
+
+    currentStep = idx;
+    const target = getStepEl(idx);
+    if (target) target.classList.add('active');
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* -------------------------------------------------------
+     6. Option selection logic
+  ------------------------------------------------------- */
+  document.addEventListener('click', function (e) {
+    const optBtn = e.target.closest('.option-btn');
+    if (optBtn) handleOptionClick(optBtn);
+
+    const action = e.target.closest('[data-action]');
+    if (action) {
+      if (action.dataset.action === 'next') goNext();
+      if (action.dataset.action === 'back') goBack();
+    }
+  });
+
+  function handleOptionClick(btn) {
+    const stepEl  = btn.closest('.step');
+    const stepType = stepEl.dataset.stepType;
+    const stepId   = stepEl.dataset.stepId;
+    const value    = btn.dataset.value;
+
+    if (stepType === 'single') {
+      stepEl.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      answers[stepId] = value;
+    } else {
+      // multi
+      btn.classList.toggle('selected');
+      const selected = [...stepEl.querySelectorAll('.option-btn.selected')]
+        .map(b => b.dataset.value);
+      answers[stepId] = selected;
+    }
+
+    // Enable / disable next button
+    const nextBtn = stepEl.querySelector('[data-action="next"]');
+    if (nextBtn) {
+      const hasSelection = stepType === 'single'
+        ? !!answers[stepId]
+        : (answers[stepId] || []).length > 0;
+      nextBtn.disabled = !hasSelection;
+    }
+
+    // Auto-advance on single-select (slight delay for UX)
+    if (stepType === 'single') {
+      setTimeout(goNext, 380);
+    }
+  }
+
+  function goNext() {
+    const cfg = window.FUNNEL_CONFIG;
+    if (currentStep < cfg.steps.length) {
+      showStep(currentStep + 1);
+    }
+  }
+
+  function goBack() {
+    if (currentStep > 0) showStep(currentStep - 1);
+  }
+
+  /* -------------------------------------------------------
+     7. Lead form validation & submission
+  ------------------------------------------------------- */
+  document.getElementById('btn-submit').addEventListener('click', handleSubmit);
+
+  function validateForm(cfg) {
+    let valid = true;
+    Object.entries(cfg.form.fields).forEach(([key, field]) => {
+      if (!field.show) return;
+      const input = document.getElementById(`field-${key}`);
+      const errEl = document.getElementById(`err-${key}`);
+      if (!input) return;
+      input.classList.remove('error-field');
+      errEl.textContent = '';
+
+      if (field.required && !input.value.trim()) {
+        input.classList.add('error-field');
+        errEl.textContent = `${field.label} is required.`;
+        valid = false;
+      }
+      if (key === 'email' && input.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value)) {
+        input.classList.add('error-field');
+        errEl.textContent = 'Please enter a valid email address.';
+        valid = false;
+      }
+    });
+    return valid;
+  }
+
+  function collectFormData(cfg) {
+    const data = {};
+    Object.keys(cfg.form.fields).forEach(key => {
+      const input = document.getElementById(`field-${key}`);
+      if (input) data[key] = input.value.trim();
+    });
+    return data;
+  }
+
+  async function handleSubmit() {
+    const cfg = window.FUNNEL_CONFIG;
+    if (!validateForm(cfg)) return;
+
+    const btn = document.getElementById('btn-submit');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Sending…';
+
+    const formData = collectFormData(cfg);
+    const payload = {
+      source:   'quiz_funnel',
+      business: cfg.businessName,
+      answers,
+      contact:  formData,
+      ...(cfg.webhook.includeMetadata ? {
+        meta: {
+          timestamp: new Date().toISOString(),
+          pageUrl:   window.location.href,
+          referrer:  document.referrer || null,
+          userAgent: navigator.userAgent,
+        }
+      } : {})
+    };
+
+    try {
+      const resp = await fetch(cfg.webhook.url, {
+        method:  cfg.webhook.method,
+        headers: cfg.webhook.headers,
+        body:    JSON.stringify(payload),
+      });
+
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      showThankYou();
+    } catch (err) {
+      console.error('Webhook error:', err);
+      // If webhook is placeholder or fails, still show thank-you in dev
+      if (cfg.webhook.url === 'WEBHOOK_URL_PLACEHOLDER') {
+        console.warn('[DEV] Webhook URL is a placeholder. Showing thank-you screen anyway.');
+        console.log('[DEV] Payload that would be sent:', JSON.stringify(payload, null, 2));
+        showThankYou();
+      } else {
+        btn.disabled = false;
+        btn.textContent = cfg.quiz.ctaLabel;
+        showToast('Something went wrong. Please try again.', 'error');
+      }
+    }
+  }
+
+  /* -------------------------------------------------------
+     8. Show thank-you screen
+  ------------------------------------------------------- */
+  function showThankYou() {
+    const card = document.getElementById('quiz-card');
+    // Hide all steps + progress
+    document.getElementById('steps-container').style.display = 'none';
+    document.getElementById('step-lead-form').style.display  = 'none';
+    document.getElementById('progress-header').style.display = 'none';
+    document.getElementById('screen-thankyou').classList.add('active');
+    showToast('Submitted successfully!', 'success');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* -------------------------------------------------------
+     9. Toast helper
+  ------------------------------------------------------- */
+  function showToast(msg, type = '') {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className   = `toast ${type}`;
+    requestAnimationFrame(() => {
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    });
+  }
+
+  /* -------------------------------------------------------
+     10. Init
+  ------------------------------------------------------- */
+  function init() {
+    const cfg = window.FUNNEL_CONFIG;
+    applyConfig(cfg);
+    buildSteps(cfg);
+    buildLeadForm(cfg);
+    buildThankYou(cfg);
+    showStep(0);
+  }
+
+  init();
+
+})();
+</script>
+</body>
+</html>
