@@ -1,124 +1,70 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Loading…</title><!-- Updated by funnel.js at runtime -->
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-
-  <!-- Funnel styles -->
-  <link rel="stylesheet" href="css/styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redirecting…</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      color: #64748b;
+      font-size: 14px;
+    }
+  </style>
 </head>
 <body>
+<p>Loading your quote form…</p>
 
-<div class="funnel-wrap">
+<script>
+/* ============================================================
+   A/B ROUTER — mydomain.com → /v1 or /v2
+   ============================================================
 
-  <!-- ========================================================
-       SCREEN 1 — HERO
-       ======================================================== -->
-  <div class="screen active" id="screen-hero">
+   Logic:
+   1. If user has visited before, send them to the SAME variant
+      (stored in localStorage so they get a consistent experience
+      across sessions and page refreshes).
+   2. First-time visitors are split 50/50 randomly.
 
-    <div class="hero-top">
-      <div class="logo-wrap">
-        <div class="logo-icon" id="logo-container">🎨</div>
-        <div class="logo-text" id="hero-logo-text">Loading…</div>
-      </div>
-      <div class="hero-badge" id="hero-badge-text"></div>
-    </div>
+   To change the split ratio, edit SPLIT_RATIO below:
+     0.5  = 50% V1, 50% V2
+     0.7  = 70% V1, 30% V2
+     0.3  = 30% V1, 70% V2
+============================================================ */
 
-    <div class="hero-content">
-      <div class="hero-headline" id="hero-headline-el"></div>
-      <div class="hero-sub"      id="hero-sub-el"></div>
-    </div>
+var SPLIT_RATIO = 0.5; // % of users who see V1
 
-    <div class="hero-img-wrap">
-      <img id="hero-img-el" src="" alt="">
-      <div class="hero-img-overlay"></div>
-    </div>
+var STORAGE_KEY = 'ab_painting_variant';
+var stored      = null;
 
-    <div class="trust-badges" id="trust-badges-el"></div>
+// Try to read stored variant (fails silently in private browsing)
+try { stored = localStorage.getItem(STORAGE_KEY); } catch(e) {}
 
-    <div class="hero-cta-wrap">
-      <button class="btn-primary" id="hero-cta-btn" onclick="Funnel.start()"></button>
-      <div class="hero-disclaimer" id="hero-disclaimer"></div>
-    </div>
+var variant = stored;
 
-  </div><!-- /screen-hero -->
+// Assign variant if not already stored
+if (variant !== 'v1' && variant !== 'v2') {
+  variant = Math.random() < SPLIT_RATIO ? 'v1' : 'v2';
+  try { localStorage.setItem(STORAGE_KEY, variant); } catch(e) {}
+}
 
+// Push assignment to dataLayer before redirect
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({
+  event:        'ab_variant_assigned',
+  ab_variant:   variant,
+  ab_test_name: 'painters_funnel_v1_v2',
+  is_new:       !stored,
+});
 
-  <!-- ========================================================
-       SCREEN 2 — QUIZ
-       ======================================================== -->
-  <div class="screen" id="screen-quiz">
-
-    <div class="quiz-header">
-      <button class="back-btn" onclick="Funnel.back()">←</button>
-      <div class="progress-wrap">
-        <div class="progress-label">
-          <span id="step-label">Step 1</span>
-          <span id="step-pct">0% Complete</span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Quiz steps injected here by funnel.js -->
-    <div id="quiz-steps-container"></div>
-
-    <div class="quiz-nav">
-      <button class="btn-primary" onclick="Funnel.next()">
-        Continue <span class="btn-arrow">→</span>
-      </button>
-      <div class="error-msg" id="error-msg"></div>
-    </div>
-
-  </div><!-- /screen-quiz -->
-
-
-  <!-- ========================================================
-       SCREEN 3 — THANK YOU
-       ======================================================== -->
-  <div class="screen" id="screen-thankyou">
-
-    <div class="ty-icon">🎉</div>
-    <div class="ty-headline" id="ty-headline"></div>
-    <div class="ty-sub"      id="ty-sub"></div>
-
-    <!-- What happens next -->
-    <div class="ty-what-next">
-      <h4>What happens next?</h4>
-      <div class="ty-steps" id="ty-steps-el"></div>
-    </div>
-
-    <!-- Call Now block -->
-    <div class="ty-call-block">
-      <div class="ty-call-text"  id="ty-call-text"></div>
-      <div class="ty-call-hours" id="ty-call-hours"></div>
-      <a class="btn-call" id="ty-call-btn" href="tel:">
-        <span class="btn-call-icon">📞</span> Call Now
-      </a>
-    </div>
-
-  </div><!-- /screen-thankyou -->
-
-</div><!-- /funnel-wrap -->
-
-
-<!-- Loader overlay -->
-<div class="loader-overlay" id="loader">
-  <div class="spinner"></div>
-  <div class="loader-text">Submitting your quote request…</div>
-</div>
-
-
-<!-- Scripts: config first, then engine -->
-<script src="config.js"></script>
-<script src="js/funnel.js"></script>
-
+// Redirect — use replace() so the router doesn't appear in browser history
+window.location.replace('/' + variant + '/');
+</script>
 </body>
 </html>

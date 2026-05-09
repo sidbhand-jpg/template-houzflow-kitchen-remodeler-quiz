@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-title">Painting Quote</title>
+
+  <!-- CONFIG: Must load before anything else -->
+  <script src="config.js"></script>
+
+  <!-- FONTS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link id="google-fonts" rel="stylesheet" href="" />
+
+  <style>
+    /* ============================================================
+       CSS VARIABLES — All injected from config at runtime
+    ============================================================ */
+    :root {
+      --primary:       #2563EB;
+      --primary-dark:  #1D4ED8;
+      --primary-light: #3B82F6;
+      --dark:          #0F172A;
+      --body:          #475569;
+      --muted:         #94A3B8;
+      --bg:            #F8FAFC;
+      --white:         #FFFFFF;
+      --border:        #E2E8F0;
+      --success:       #16A34A;
+
+      --radius:        16px;
+      --radius-sm:     10px;
+      --shadow:        0 1px 12px rgba(15,23,42,0.07);
+      --shadow-md:     0 4px 24px rgba(15,23,42,0.10);
+      --shadow-lg:     0 12px 48px rgba(15,23,42,0.13);
+      --transition:    0.17s cubic-bezier(.4,0,.2,1);
+
+      --font-heading:  'Syne', sans-serif;
+      --font-body:     'Epilogue', sans-serif;
+    }
+
+    /* ============================================================
+       RESET
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      -webkit-font-smoothing: antialiased;
+    }
+    img  { max-width: 100%; display: block; }
+    a    { color: inherit; text-decoration: none; }
+
+    /* ============================================================
+       SHELL
+    ============================================================ */
+    .shell {
+      width: 100%;
+      max-width: 560px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--white);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ============================================================
+       NAV
+    ============================================================ */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--white);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Paint brush SVG icon */
+    .logo-mark svg {
+      width: 20px;
+      height: 20px;
+      fill: white;
+    }
+
+    .logo-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .logo-copy {}
+    .logo-name {
+      font-family: var(--font-heading);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--dark);
+      line-height: 1.1;
+      letter-spacing: -0.3px;
+    }
+    .logo-tagline {
+      font-size: 10.5px;
+      font-weight: 400;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+      margin-top: 1px;
+    }
+
+    /* Step counter badge — top right */
+    .nav-step-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 99px;
+      display: none;
+      letter-spacing: 0.3px;
+    }
+    .nav-step-badge.visible { display: block; }
+
+    /* ============================================================
+       PROGRESS
+    ============================================================ */
+    .progress-bar-wrap {
+      padding: 0 24px;
+      background: var(--white);
+      position: sticky;
+      top: 67px;
+      z-index: 99;
+      display: none;
+    }
+    .progress-bar-wrap.visible { display: block; }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0 5px;
+    }
+    .progress-meta-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .progress-meta-pct {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .progress-track {
+      height: 3px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary-dark), var(--primary-light));
+      border-radius: 99px;
+      transition: width 0.45s cubic-bezier(.4,0,.2,1);
+      width: 0%;
+    }
+
+    /* ============================================================
+       STEPS
+    ============================================================ */
+    .step {
+      display: none;
+      flex-direction: column;
+      padding: 28px 24px 56px;
+      flex: 1;
+      animation: riseIn 0.28s ease forwards;
+    }
+    .step.active { display: flex; }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+
+    /* ============================================================
+       HERO STEP
+    ============================================================ */
+
+    /* Full-bleed hero image panel */
+    .hero-panel {
+      width: calc(100% + 48px);
+      margin: -28px -24px 28px;
+      height: 220px;
+      background: linear-gradient(160deg, #0F172A 0%, #1E3A5F 60%, #1D4ED8 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+    }
+
+    /* Subtle paint-stroke texture overlay */
+    .hero-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse at 80% 20%, rgba(59,130,246,0.25) 0%, transparent 60%),
+        radial-gradient(ellipse at 10% 80%, rgba(37,99,235,0.20) 0%, transparent 50%);
+    }
+
+    /* Decorative paint drip lines */
+    .hero-panel::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 30px,
+        rgba(255,255,255,0.03) 30px,
+        rgba(255,255,255,0.03) 31px
+      );
+    }
+
+    .hero-panel-content {
+      position: relative;
+      z-index: 2;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hero-panel-icon {
+      font-size: 44px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 20px rgba(59,130,246,0.5));
+      margin-bottom: 4px;
+    }
+
+    .hero-panel-label {
+      font-family: var(--font-heading);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(37,99,235,0.10);
+      border: 1px solid rgba(37,99,235,0.18);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 16px;
+      width: fit-content;
+    }
+
+    .hero-headline {
+      font-family: var(--font-heading);
+      font-size: clamp(30px, 8vw, 40px);
+      font-weight: 800;
+      line-height: 1.07;
+      letter-spacing: -0.8px;
+      color: var(--dark);
+      margin-bottom: 12px;
+    }
+
+    .hero-headline em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .hero-sub {
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--body);
+      margin-bottom: 28px;
+    }
+
+    .trust-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 28px;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--body);
+    }
+
+    /* ============================================================
+       QUESTION STEPS
+    ============================================================ */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: none;
+      border: none;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 20px;
+      transition: color var(--transition);
+    }
+    .back-btn:hover { color: var(--dark); }
+
+    .q-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .q-headline {
+      font-family: var(--font-heading);
+      font-size: clamp(23px, 6vw, 31px);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.4px;
+      color: var(--dark);
+      margin-bottom: 8px;
+    }
+
+    .q-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    /* --- IMAGE GRID --- */
+    .opts-image {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .opt-card {
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+      background: var(--white);
+      position: relative;
+    }
+    .opt-card:hover {
+      border-color: var(--primary-light);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .opt-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    }
+
+    .opt-card-visual {
+      width: 100%;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      transition: background var(--transition);
+    }
+    .opt-card.selected .opt-card-visual {
+      background: rgba(37,99,235,0.06);
+    }
+
+    .opt-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .opt-card-label {
+      padding: 10px 10px 12px;
+      font-family: var(--font-heading);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--dark);
+      text-align: center;
+      transition: color var(--transition);
+      line-height: 1.2;
+    }
+    .opt-card.selected .opt-card-label { color: var(--primary); }
+
+    .opt-card .opt-check {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 99px;
+      background: var(--primary);
+      color: white;
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(37,99,235,0.35);
+    }
+    .opt-card.selected .opt-check { display: flex; }
+
+    /* --- BUTTON LIST --- */
+    .opts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .opt-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 18px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--white);
+      cursor: pointer;
+      transition: all var(--transition);
+      width: 100%;
+      font-family: var(--font-body);
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle left accent on hover */
+    .opt-row::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--primary);
+      border-radius: 99px 0 0 99px;
+      transform: scaleY(0);
+      transition: transform var(--transition);
+    }
+    .opt-row:hover::before,
+    .opt-row.selected::before { transform: scaleY(1); }
+
+    .opt-row:hover {
+      border-color: var(--primary-light);
+      background: rgba(37,99,235,0.03);
+    }
+    .opt-row.selected {
+      border-color: var(--primary);
+      background: rgba(37,99,235,0.05);
+    }
+
+    .opt-row-emoji {
+      font-size: 22px;
+      flex-shrink: 0;
+      width: 30px;
+      text-align: center;
+    }
+
+    .opt-row-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--dark);
+      line-height: 1.3;
+      flex: 1;
+    }
+    .opt-row.selected .opt-row-text { color: var(--primary); }
+
+    .opt-row-arrow {
+      font-size: 16px;
+      color: var(--border);
+      transition: color var(--transition), transform var(--transition);
+      flex-shrink: 0;
+    }
+    .opt-row:hover .opt-row-arrow,
+    .opt-row.selected .opt-row-arrow {
+      color: var(--primary);
+      transform: translateX(3px);
+    }
+
+    /* ============================================================
+       CTA BUTTON
+    ============================================================ */
+    .cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 17px 24px;
+      border-radius: var(--radius-sm);
+      background: var(--primary);
+      color: var(--white);
+      font-family: var(--font-heading);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(37,99,235,0.35);
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .cta::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.10), transparent);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .cta:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 28px rgba(37,99,235,0.40);
+    }
+    .cta:hover::after { opacity: 1; }
+    .cta:active { transform: translateY(0); }
+    .cta:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .cta .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.35);
+      border-top-color: white;
+      border-radius: 99px;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .cta.loading .spinner  { display: block; }
+    .cta.loading .btn-text { display: none; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ============================================================
+       FORM STEP
+    ============================================================ */
+    .form-callout {
+      display: flex;
+      gap: 10px;
+      background: rgba(37,99,235,0.05);
+      border: 1px solid rgba(37,99,235,0.15);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--body);
+      line-height: 1.5;
+    }
+    .form-callout-icon { font-size: 18px; flex-shrink: 0; }
+
+    .fields { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--dark);
+      letter-spacing: 0.2px;
+    }
+    .field-label .req { color: var(--primary); margin-left: 1px; }
+    .field-label .opt { color: var(--muted); font-weight: 400; font-size: 11.5px; margin-left: 4px; }
+
+    .field-input {
+      width: 100%;
+      padding: 13px 15px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 15px;
+      color: var(--dark);
+      background: var(--white);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      -webkit-appearance: none;
+    }
+    .field-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+    .field-input::placeholder { color: #CBD5E1; }
+    .field-input.error { border-color: #EF4444; }
+
+    .field-err {
+      font-size: 11.5px;
+      color: #EF4444;
+      display: none;
+    }
+    .field-err.show { display: block; }
+
+    .privacy-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .privacy-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin-top: 2px;
+    }
+    .privacy-row a { color: var(--primary); text-decoration: underline; }
+
+    /* ============================================================
+       THANK YOU
+    ============================================================ */
+    #step-ty {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 56px 24px 48px;
+      flex: 1;
+      animation: riseIn 0.35s ease forwards;
+    }
+    #step-ty.active { display: flex; }
+
+    .ty-ring {
+      width: 80px;
+      height: 80px;
+      border-radius: 99px;
+      background: rgba(22,163,74,0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      margin: 0 auto 20px;
+      animation: popIn 0.45s 0.05s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.4); }
+      to   { opacity: 1; transform: scale(1);   }
+    }
+
+    .ty-title {
+      font-family: var(--font-heading);
+      font-size: clamp(24px, 6vw, 32px);
+      font-weight: 800;
+      color: var(--dark);
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+      line-height: 1.1;
+    }
+
+    .ty-body {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--body);
+      margin-bottom: 32px;
+      max-width: 360px;
+    }
+
+    .ty-rule {
+      width: 40px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--primary);
+      margin: 0 auto 28px;
+    }
+
+    .ty-call-text {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .ty-hours {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--body);
+      margin-bottom: 16px;
+    }
+
+    .call-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 15px 28px;
+      border-radius: var(--radius-sm);
+      background: var(--dark);
+      color: var(--white);
+      font-family: var(--font-heading);
+      font-size: 17px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: all var(--transition);
+      box-shadow: var(--shadow-md);
+    }
+    .call-btn:hover {
+      background: #1E293B;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Summary card */
+    .ty-summary {
+      margin-top: 32px;
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      text-align: left;
+    }
+    .ty-summary-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .ty-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .ty-row:last-child { border-bottom: none; }
+    .ty-row-key { color: var(--muted); flex-shrink: 0; }
+    .ty-row-val { color: var(--dark); font-weight: 600; text-align: right; }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    .footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: var(--white);
+    }
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .footer-links a:hover { color: var(--dark); }
+    .footer-copy {
+      font-size: 10.5px;
+      color: #CBD5E1;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 480px) {
+      .step { padding: 24px 18px 56px; }
+      .nav  { padding: 12px 18px; }
+      .progress-bar-wrap { padding: 0 18px; }
+      .hero-panel { margin: -24px -18px 24px; }
+      .opts-image { gap: 8px; }
+      .opt-card-visual { height: 84px; font-size: 34px; }
+    }
+
+    @media (min-width: 561px) {
+      body { padding: 28px 0; background: #EEF2FF; }
+      .shell { min-height: auto; border-radius: 20px; margin: 0 auto; }
+      .progress-bar-wrap { top: 81px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="shell" id="shell">
+
+  <!-- ============================================================
+       NAV BAR
+  ============================================================ -->
+  <nav class="nav">
+    <div class="logo">
+      <div class="logo-mark" id="logo-mark">
+        <!-- Paint brush icon (default — replaced by img if logoUrl set) -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M7 14c-1.66 0-3 1.34-3 3 0 1.31-1.16 2-2 2 .92 1.22 2.49 2 4 2 2.21 0 4-1.79 4-4 0-1.66-1.34-3-3-3zm13.71-9.37l-1.34-1.34a1 1 0 0 0-1.41 0L9 12.25 11.75 15l8.96-8.96a1 1 0 0 0 0-1.41z"/>
+        </svg>
+      </div>
+      <div class="logo-copy">
+        <div class="logo-name" id="logo-name">BrushWorks Pro</div>
+        <div class="logo-tagline" id="logo-tagline">Professional Painting</div>
+      </div>
+    </div>
+    <div class="nav-step-badge" id="nav-step-badge">Step 1 of 5</div>
+  </nav>
+
+  <!-- ============================================================
+       PROGRESS BAR
+  ============================================================ -->
+  <div class="progress-bar-wrap" id="progress-wrap">
+    <div class="progress-meta">
+      <span class="progress-meta-label" id="progress-label">Question 1 of 5</span>
+      <span class="progress-meta-pct"   id="progress-pct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       STEP 0 — HERO
+  ============================================================ -->
+  <div class="step active" id="step-0">
+    <!-- Full-bleed visual panel -->
+    <div class="hero-panel">
+      <div class="hero-panel-content">
+        <div class="hero-panel-icon">🎨</div>
+        <div class="hero-panel-label" id="hero-panel-label">Expert Painting Services</div>
+      </div>
+    </div>
+
+    <div class="hero-eyebrow" id="hero-eyebrow">Free Estimate · No Obligation</div>
+    <h1 class="hero-headline" id="hero-headline">Get a Free Painting Quote in <em>60 Seconds</em></h1>
+    <p  class="hero-sub"      id="hero-sub">Tell us about your project and we'll send you a detailed estimate — no surprise fees, no sales pressure.</p>
+
+    <div class="trust-list" id="trust-list"></div>
+
+    <button class="cta" onclick="goTo(1)" id="hero-cta">
+      <span class="btn-text">Get My Free Estimate →</span>
+    </button>
+  </div>
+
+  <!-- ============================================================
+       QUIZ STEPS — injected by JS
+  ============================================================ -->
+  <div id="quiz-container"></div>
+
+  <!-- ============================================================
+       FORM STEP
+  ============================================================ -->
+  <div class="step" id="step-form">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+    <div class="q-eyebrow">Final Step</div>
+    <h2 class="q-headline" id="form-headline">Almost there — where should we send your estimate? 🎨</h2>
+
+    <div class="form-callout">
+      <span class="form-callout-icon">📋</span>
+      <span id="form-callout-text">We'll review your answers and send a detailed quote within 1 business day.</span>
+    </div>
+
+    <div class="fields" id="fields-container"></div>
+
+    <div class="privacy-row">
+      <input type="checkbox" id="privacy" />
+      <label for="privacy">I accept the <a href="#">privacy policy</a> and consent to being contacted about my quote.</label>
+    </div>
+
+    <button class="cta" id="submit-btn" onclick="submitForm()">
+      <div class="spinner"></div>
+      <span class="btn-text" id="submit-label">Send Me My Free Estimate →</span>
+    </button>
+  </div>
+
+  <!-- ============================================================
+       THANK YOU
+  ============================================================ -->
+  <div id="step-ty">
+    <div class="ty-ring">✅</div>
+    <h2 class="ty-title" id="ty-title">Quote request received!</h2>
+    <p  class="ty-body"  id="ty-body"></p>
+    <div class="ty-rule"></div>
+    <p class="ty-call-text" id="ty-call-text"></p>
+    <p class="ty-hours"     id="ty-hours"></p>
+    <a class="call-btn"     id="ty-call-btn" href="#">📞 Call Us Now</a>
+
+    <div class="ty-summary">
+      <div class="ty-summary-title">Your Project Summary</div>
+      <div id="ty-rows"></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-links">
+      <a href="#">Terms</a>
+      <a href="#">Privacy</a>
+      <a href="#">Contact</a>
+    </div>
+    <div class="footer-copy" id="footer-copy"></div>
+  </footer>
+
+</div><!-- /shell -->
+
+
+<script>
+// ============================================================
+// TRACKING INJECTION
+// ============================================================
+(function injectTracking() {
+  const T = CONFIG.tracking;
+
+  // Microsoft Clarity
+  if (T.clarityId && T.clarityId !== 'YOUR_CLARITY_ID') {
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window,document,"clarity","script",T.clarityId);
+  }
+
+  // Google Tag Manager
+  if (T.gtmId && T.gtmId !== 'GTM-XXXXXX') {
+    window.dataLayer = window.dataLayer || [];
+    (function(w,d,s,l,i){
+      w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+      var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
+      j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+      f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer',T.gtmId);
+  } else {
+    window.dataLayer = window.dataLayer || [];
+  }
+
+  // Meta Pixel
+  if (T.metaPixelId && T.metaPixelId !== 'YOUR_META_PIXEL_ID') {
+    !function(f,b,e,v,n,t,s){
+      if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s);
+    }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', T.metaPixelId);
+    fbq('track','PageView');
+  }
+})();
+
+// ============================================================
+// TRACKING HELPERS
+// ============================================================
+function trackStep(index, slug, extra={}) {
+  const payload = { event:'funnel_step_viewed', step_index:index, step_name:slug, funnel_name:CONFIG.businessName, ab_variant: CONFIG.abVariant || 'v2', ...extra };
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push(payload);
+  if (typeof gtag      === 'function') gtag('event','funnel_step_viewed', payload);
+  if (typeof fbq       === 'function') fbq('trackCustom','FunnelStep',{ step:slug, index, ab_variant: CONFIG.abVariant || 'v2' });
+  if (typeof clarity   === 'function') { clarity('set','funnel_step',slug); clarity('set','step_index',String(index)); clarity('set','ab_variant', CONFIG.abVariant || 'v2'); }
+  if (CONFIG.tracking.hashRouting)     history.replaceState(null,'','#'+slug);
+  console.log(`[Funnel V2] ${index} → ${slug}`);
+}
+
+function trackAnswer(question, answer, stepIndex) {
+  const payload = { event:'funnel_answer_selected', step_index:stepIndex, question, answer, funnel_name:CONFIG.businessName, ab_variant: CONFIG.abVariant || 'v2' };
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push(payload);
+  if (typeof gtag    === 'function') gtag('event','funnel_answer_selected', payload);
+  if (typeof fbq     === 'function') fbq('trackCustom','FunnelAnswer', payload);
+  if (typeof clarity === 'function') { clarity('set','last_answer',answer); clarity('set','last_question',question); }
+  console.log(`[Funnel V2] Answer Q${stepIndex}: "${answer}"`);
+}
+
+function trackLead(formData) {
+  const payload = { event:'funnel_form_submitted', funnel_name:CONFIG.businessName, has_phone:!!formData.phone, has_email:!!formData.email, ab_variant: CONFIG.abVariant || 'v2' };
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push(payload);
+  if (typeof gtag    === 'function') gtag('event','generate_lead', payload);
+  if (typeof fbq     === 'function') fbq('track','Lead',{ content_name:CONFIG.businessName });
+  if (typeof clarity === 'function') { clarity('set','funnel_step','thank-you'); clarity('set','lead_submitted','true'); clarity('set','ab_variant', CONFIG.abVariant || 'v2'); }
+  console.log('[Funnel V2] Lead submitted ✓');
+}
+
+// ============================================================
+// DOM INIT — Apply config
+// ============================================================
+(function init() {
+  const C = CONFIG;
+  const col = C.colors;
+
+  // CSS variables
+  const r = document.documentElement;
+  r.style.setProperty('--primary',       col.primary);
+  r.style.setProperty('--primary-dark',  col.primaryDark);
+  r.style.setProperty('--primary-light', col.primaryLight);
+  r.style.setProperty('--dark',          col.dark);
+  r.style.setProperty('--body',          col.body);
+  r.style.setProperty('--muted',         col.muted);
+  r.style.setProperty('--bg',            col.bg);
+  r.style.setProperty('--white',         col.white);
+  r.style.setProperty('--border',        col.border);
+  r.style.setProperty('--success',       col.successGreen);
+
+  // Fonts
+  const hf = C.fonts.heading.replace(' ','+');
+  const bf = C.fonts.body.replace(' ','+');
+  document.getElementById('google-fonts').href =
+    `https://fonts.googleapis.com/css2?family=${hf}:wght@600;700;800&family=${bf}:wght@400;500;600;700&display=swap`;
+
+  // Page title
+  document.getElementById('page-title').textContent = C.businessName + ' — Free Estimate';
+
+  // Logo
+  if (C.logoUrl) {
+    document.getElementById('logo-mark').innerHTML = `<img src="${C.logoUrl}" alt="${C.logoAlt}" />`;
+  }
+  document.getElementById('logo-name').textContent    = C.businessName;
+  document.getElementById('logo-tagline').textContent = C.tagline;
+
+  // Hero
+  document.getElementById('hero-panel-label').textContent = C.tagline;
+  document.getElementById('hero-eyebrow').textContent     = C.hero.eyebrow;
+  document.getElementById('hero-sub').textContent         = C.hero.subtext;
+
+  // Hero headline — highlight first number + "Seconds"
+  const hl = C.hero.headline.replace(/(\d+\s+Seconds?)/i, '<em>$1</em>');
+  document.getElementById('hero-headline').innerHTML = hl;
+
+  // CTA label
+  document.getElementById('hero-cta').querySelector('.btn-text').textContent = C.hero.ctaLabel;
+
+  // Trust badges
+  const tl = document.getElementById('trust-list');
+  C.hero.trustBadges.forEach(b => {
+    const d = document.createElement('div');
+    d.className = 'trust-item';
+    d.textContent = b;
+    tl.appendChild(d);
+  });
+
+  // Form
+  document.getElementById('form-headline').textContent     = C.form.headline;
+  document.getElementById('form-callout-text').textContent = C.form.subLabel;
+  document.getElementById('submit-label').textContent      = C.form.submitLabel;
+
+  // Build form fields
+  const fc = document.getElementById('fields-container');
+  C.form.fields.forEach(f => {
+    const wrap  = document.createElement('div');
+    wrap.className = 'field';
+
+    const lbl = document.createElement('label');
+    lbl.className = 'field-label';
+    lbl.htmlFor = 'f-'+f.id;
+    lbl.innerHTML = f.label
+      + (f.required ? '<span class="req">*</span>' : '<span class="opt">(optional)</span>');
+
+    const inp = document.createElement('input');
+    inp.type        = f.type;
+    inp.id          = 'f-'+f.id;
+    inp.name        = f.id;
+    inp.placeholder = f.placeholder;
+    inp.className   = 'field-input';
+    inp.required    = f.required;
+    inp.autocomplete = f.id === 'email' ? 'email' : f.id === 'phone' ? 'tel' : f.id === 'name' ? 'name' : 'off';
+
+    const err = document.createElement('span');
+    err.className = 'field-err';
+    err.id = 'err-'+f.id;
+    err.textContent = `Please enter your ${f.label.toLowerCase().replace(' (optional)','')}.`;
+
+    wrap.append(lbl, inp, err);
+    fc.appendChild(wrap);
+
+    // Live error clear
+    inp.addEventListener('input', () => {
+      inp.classList.remove('error');
+      err.classList.remove('show');
+    });
+  });
+
+  // Thank you page
+  document.getElementById('ty-title').textContent     = C.thankYou.headline;
+  document.getElementById('ty-body').textContent      = C.thankYou.subtext;
+  document.getElementById('ty-call-text').textContent = C.thankYou.callToAction;
+  document.getElementById('ty-hours').textContent     = C.businessHours;
+  const cb = document.getElementById('ty-call-btn');
+  cb.href        = `tel:${C.phone.replace(/[\s\(\)\-]/g,'')}`;
+  cb.textContent = C.thankYou.callButtonLabel;
+
+  // Footer
+  document.getElementById('footer-copy').textContent =
+    `© ${new Date().getFullYear()} ${C.businessName} · ${C.serviceArea}`;
+
+  // Build quiz steps
+  buildSteps();
+
+  // Track hero
+  trackStep(0, CONFIG.tracking.stepNames[0] || 'hero');
+})();
+
+// ============================================================
+// BUILD QUIZ STEPS
+// ============================================================
+function buildSteps() {
+  const container = document.getElementById('quiz-container');
+
+  CONFIG.questions.forEach((q, idx) => {
+    const stepNum = idx + 1;
+    const total   = CONFIG.questions.length;
+    const el      = document.createElement('div');
+    el.className  = 'step';
+    el.id         = `step-${stepNum}`;
+
+    let html = `
+      <button class="back-btn" onclick="goBack()">← Back</button>
+      <div class="q-eyebrow">Question ${stepNum} of ${total}</div>
+      <h2 class="q-headline">${q.question}</h2>
+    `;
+
+    if (q.type === 'image-select') {
+      html += `<div class="opts-image" id="opts-${q.id}">`;
+      q.options.forEach(opt => {
+        html += `
+          <div class="opt-card" data-q="${q.id}" data-val="${opt.label}" onclick="pick(this,${stepNum})">
+            <div class="opt-check">✓</div>
+            <div class="opt-card-visual">
+              ${opt.img
+                ? `<img src="${opt.img}" alt="${opt.label}" />`
+                : opt.emoji
+              }
+            </div>
+            <div class="opt-card-label">${opt.label}</div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+
+    } else {
+      html += `<div class="opts-list" id="opts-${q.id}">`;
+      q.options.forEach(opt => {
+        html += `
+          <button class="opt-row" data-q="${q.id}" data-val="${opt.label}" onclick="pick(this,${stepNum})">
+            <span class="opt-row-emoji">${opt.emoji}</span>
+            <span class="opt-row-text">${opt.label}</span>
+            <span class="opt-row-arrow">→</span>
+          </button>
+        `;
+      });
+      html += `</div>`;
+    }
+
+    el.innerHTML = html;
+    container.appendChild(el);
+  });
+}
+
+// ============================================================
+// STATE
+// ============================================================
+let current = 0;
+const answers = {};
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goTo(n) {
+  // Hide everything
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-ty').classList.remove('active');
+
+  const totalQ    = CONFIG.questions.length;
+  const isHero    = n === 0;
+  const isForm    = n > totalQ;
+  const isQ       = !isHero && !isForm;
+  const progWrap  = document.getElementById('progress-wrap');
+  const stepBadge = document.getElementById('nav-step-badge');
+
+  if (isHero) {
+    progWrap.classList.remove('visible');
+    stepBadge.classList.remove('visible');
+  } else {
+    progWrap.classList.add('visible');
+    stepBadge.classList.add('visible');
+    updateProgress(n, totalQ);
+  }
+
+  const targetId = isForm ? 'step-form' : `step-${n}`;
+  const target   = document.getElementById(targetId);
+  if (target) {
+    target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  current = n;
+
+  // Track
+  const slug = CONFIG.tracking.stepNames[n] || `step-${n}`;
+  trackStep(n, slug);
+}
+
+function goBack() {
+  if (current > 0) goTo(current - 1);
+}
+
+function updateProgress(n, total) {
+  const isForm = n > total;
+  const pct    = isForm ? 95 : Math.round((n / (total + 1)) * 100);
+  const label  = isForm ? 'Final Step' : `Question ${n} of ${total}`;
+
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent  = pct + '%';
+  document.getElementById('progress-label').textContent = label;
+  document.getElementById('nav-step-badge').textContent =
+    isForm ? 'Final Step' : `Step ${n} of ${total}`;
+}
+
+// ============================================================
+// OPTION PICK
+// ============================================================
+function pick(el, stepNum) {
+  const qId  = el.dataset.q;
+  const val  = el.dataset.val;
+
+  // Deselect siblings
+  el.closest('.opts-image, .opts-list')
+    .querySelectorAll('.opt-card, .opt-row')
+    .forEach(o => o.classList.remove('selected'));
+
+  el.classList.add('selected');
+  answers[qId] = val;
+
+  // Track answer
+  const q = CONFIG.questions.find(q => String(q.id) === String(qId));
+  if (q) trackAnswer(q.question, val, stepNum);
+
+  // Advance
+  setTimeout(() => {
+    const next = stepNum + 1;
+    if (next <= CONFIG.questions.length) {
+      goTo(next);
+    } else {
+      goTo(CONFIG.questions.length + 1);
+    }
+  }, 260);
+}
+
+// ============================================================
+// FORM SUBMIT
+// ============================================================
+function submitForm() {
+  let ok = true;
+
+  CONFIG.form.fields.forEach(f => {
+    if (!f.required) return;
+    const inp = document.getElementById('f-'+f.id);
+    const err = document.getElementById('err-'+f.id);
+    if (!inp.value.trim()) {
+      inp.classList.add('error');
+      err.classList.add('show');
+      ok = false;
+    }
+  });
+
+  if (!document.getElementById('privacy').checked) {
+    alert('Please accept the privacy policy to continue.');
+    ok = false;
+  }
+
+  if (!ok) return;
+
+  const formData = {};
+  CONFIG.form.fields.forEach(f => {
+    formData[f.id] = document.getElementById('f-'+f.id).value.trim();
+  });
+
+  const quizAnswers = {};
+  CONFIG.questions.forEach(q => {
+    quizAnswers[q.question] = answers[q.id] || 'Not answered';
+  });
+
+  const payload = {
+    source:      CONFIG.businessName,
+    timestamp:   new Date().toISOString(),
+    contact:     formData,
+    quizAnswers,
+  };
+
+  const btn = document.getElementById('submit-btn');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  fetch(CONFIG.webhookUrl, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(payload),
+  })
+  .catch(e => console.warn('[Funnel] Webhook error (may be CORS):', e))
+  .finally(() => {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    showThanks(formData, quizAnswers);
+  });
+}
+
+// ============================================================
+// THANK YOU
+// ============================================================
+function showThanks(formData, quizAnswers) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('progress-wrap').classList.remove('visible');
+  document.getElementById('nav-step-badge').classList.remove('visible');
+
+  trackLead(formData);
+
+  const T    = CONFIG.tracking;
+  const slug = T.stepNames[T.stepNames.length - 1] || 'thank-you';
+  trackStep(T.stepNames.length - 1, slug);
+
+  // Build summary rows
+  const rows = document.getElementById('ty-rows');
+  rows.innerHTML = '';
+
+  [
+    ['Name',  formData.name],
+    ['Email', formData.email],
+    ['Phone', formData.phone],
+  ].forEach(([k,v]) => { if (v) addRow(rows, k, v); });
+
+  Object.entries(quizAnswers).forEach(([k,v]) => addRow(rows, k, v));
+
+  document.getElementById('step-ty').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function addRow(container, key, val) {
+  const d = document.createElement('div');
+  d.className = 'ty-row';
+  d.innerHTML = `<span class="ty-row-key">${key}</span><span class="ty-row-val">${val}</span>`;
+  container.appendChild(d);
+}
+</script>
+
+</body>
+</html>

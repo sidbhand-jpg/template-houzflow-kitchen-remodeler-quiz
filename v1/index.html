@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loading…</title><!-- Updated by funnel.js at runtime -->
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Funnel styles -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="funnel-wrap">
+
+  <!-- ========================================================
+       SCREEN 1 — HERO
+       ======================================================== -->
+  <div class="screen active" id="screen-hero">
+
+    <div class="hero-top">
+      <div class="logo-wrap">
+        <div class="logo-icon" id="logo-container">🎨</div>
+        <div class="logo-text" id="hero-logo-text">Loading…</div>
+      </div>
+      <div class="hero-badge" id="hero-badge-text"></div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-headline" id="hero-headline-el"></div>
+      <div class="hero-sub"      id="hero-sub-el"></div>
+    </div>
+
+    <div class="hero-img-wrap">
+      <img id="hero-img-el" src="" alt="">
+      <div class="hero-img-overlay"></div>
+    </div>
+
+    <div class="trust-badges" id="trust-badges-el"></div>
+
+    <div class="hero-cta-wrap">
+      <button class="btn-primary" id="hero-cta-btn" onclick="Funnel.start()"></button>
+      <div class="hero-disclaimer" id="hero-disclaimer"></div>
+    </div>
+
+  </div><!-- /screen-hero -->
+
+
+  <!-- ========================================================
+       SCREEN 2 — QUIZ
+       ======================================================== -->
+  <div class="screen" id="screen-quiz">
+
+    <div class="quiz-header">
+      <button class="back-btn" onclick="Funnel.back()">←</button>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="step-label">Step 1</span>
+          <span id="step-pct">0% Complete</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz steps injected here by funnel.js -->
+    <div id="quiz-steps-container"></div>
+
+    <div class="quiz-nav">
+      <button class="btn-primary" onclick="Funnel.next()">
+        Continue <span class="btn-arrow">→</span>
+      </button>
+      <div class="error-msg" id="error-msg"></div>
+    </div>
+
+  </div><!-- /screen-quiz -->
+
+
+  <!-- ========================================================
+       SCREEN 3 — THANK YOU
+       ======================================================== -->
+  <div class="screen" id="screen-thankyou">
+
+    <div class="ty-icon">🎉</div>
+    <div class="ty-headline" id="ty-headline"></div>
+    <div class="ty-sub"      id="ty-sub"></div>
+
+    <!-- What happens next -->
+    <div class="ty-what-next">
+      <h4>What happens next?</h4>
+      <div class="ty-steps" id="ty-steps-el"></div>
+    </div>
+
+    <!-- Call Now block -->
+    <div class="ty-call-block">
+      <div class="ty-call-text"  id="ty-call-text"></div>
+      <div class="ty-call-hours" id="ty-call-hours"></div>
+      <a class="btn-call" id="ty-call-btn" href="tel:">
+        <span class="btn-call-icon">📞</span> Call Now
+      </a>
+    </div>
+
+  </div><!-- /screen-thankyou -->
+
+</div><!-- /funnel-wrap -->
+
+
+<!-- Loader overlay -->
+<div class="loader-overlay" id="loader">
+  <div class="spinner"></div>
+  <div class="loader-text">Submitting your quote request…</div>
+</div>
+
+
+<!-- ============================================================
+     SCRIPTS — config first, then tracking shim, then engine
+============================================================ -->
+<script src="config.js"></script>
+
+<script>
+/* ============================================================
+   TRACKING SHIM — V1
+   Injects Clarity / GTM / Meta Pixel and patches Funnel
+   events. Runs before funnel.js so all events are captured.
+============================================================ */
+(function () {
+  var T = CONFIG.tracking || {};
+  var variant = CONFIG.abVariant || 'v1';
+
+  // --- Microsoft Clarity ---
+  if (T.clarityId && T.clarityId !== 'YOUR_CLARITY_ID') {
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window,document,"clarity","script",T.clarityId);
+  }
+
+  // --- Google Tag Manager ---
+  window.dataLayer = window.dataLayer || [];
+  if (T.gtmId && T.gtmId !== 'GTM-XXXXXX') {
+    (function(w,d,s,l,i){
+      w[l]=w[l]||[];
+      w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+      var f=d.getElementsByTagName(s)[0],
+          j=d.createElement(s),
+          dl=l!='dataLayer'?'&l='+l:'';
+      j.async=true;
+      j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+      f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer',T.gtmId);
+  }
+
+  // --- Meta Pixel ---
+  if (T.metaPixelId && T.metaPixelId !== 'YOUR_META_PIXEL_ID') {
+    !function(f,b,e,v,n,t,s){
+      if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s);
+    }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', T.metaPixelId);
+    fbq('track', 'PageView');
+  }
+
+  // --- Shared tracking helper ---
+  window._track = function(eventName, data) {
+    var payload = Object.assign({ ab_variant: variant, funnel_name: CONFIG.businessName }, data || {});
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(Object.assign({ event: eventName }, payload));
+    if (typeof gtag      === 'function') gtag('event', eventName, payload);
+    if (typeof fbq       === 'function') fbq('trackCustom', eventName, payload);
+    if (typeof clarity   === 'function') {
+      clarity('set', 'ab_variant',   variant);
+      clarity('set', 'funnel_event', eventName);
+      if (data && data.step_name)  clarity('set', 'funnel_step', data.step_name);
+      if (data && data.answer)     clarity('set', 'last_answer', data.answer);
+    }
+    if (T.hashRouting && data && data.hash) {
+      history.replaceState(null, '', '#' + data.hash);
+    }
+    console.log('[Funnel V1]', eventName, payload);
+  };
+
+  // Fire hero view immediately
+  document.addEventListener('DOMContentLoaded', function () {
+    _track('funnel_step_viewed', { step_index: 0, step_name: 'hero', hash: 'hero' });
+  });
+
+})();
+</script>
+
+<script src="js/funnel.js"></script>
+
+<script>
+/* ============================================================
+   FUNNEL EVENT PATCHES
+   Hook into Funnel.* public API after funnel.js has loaded
+   to emit step + answer events without modifying funnel.js.
+============================================================ */
+(function patchFunnel() {
+  if (typeof Funnel === 'undefined') return;
+
+  var _origStart  = Funnel.start;
+  var _origBack   = Funnel.back;
+  var _origNext   = Funnel.next;
+  var _origSelect = Funnel.selectOption;
+  var stepNames   = ['hero','project-type','area-size','surface-condition','timeline','budget','contact-form','thank-you'];
+
+  Funnel.start = function () {
+    _track('funnel_step_viewed', { step_index: 1, step_name: stepNames[1] || 'step-1', hash: stepNames[1] });
+    _origStart.apply(this, arguments);
+  };
+
+  Funnel.back = function () {
+    _origBack.apply(this, arguments);
+    // currentStep is internal — we read progress label as proxy
+    var label = document.getElementById('step-label');
+    if (label) _track('funnel_step_back', { step_label: label.textContent });
+  };
+
+  Funnel.next = function () {
+    _origNext.apply(this, arguments);
+  };
+
+  Funnel.selectOption = function (stepIdx, optIdx, el) {
+    var q    = CONFIG.quiz[stepIdx];
+    var val  = el ? el.dataset.value : '';
+    var slug = stepNames[stepIdx + 1] || ('step-' + (stepIdx + 1));
+    _track('funnel_answer_selected', {
+      step_index: stepIdx + 1,
+      step_name:  q ? q.id : slug,
+      question:   q ? q.question : '',
+      answer:     val,
+      hash:       slug,
+    });
+    _origSelect.apply(this, arguments);
+  };
+
+  // Patch submit — observe screen-thankyou becoming active
+  var observer = new MutationObserver(function (mutations) {
+    mutations.forEach(function (m) {
+      if (m.target.id === 'screen-thankyou' && m.target.classList.contains('active')) {
+        _track('funnel_form_submitted', { step_name: 'thank-you', hash: 'thank-you' });
+        if (typeof fbq === 'function') fbq('track', 'Lead', { content_name: CONFIG.businessName });
+        if (typeof clarity === 'function') clarity('set', 'lead_submitted', 'true');
+        observer.disconnect();
+      }
+    });
+  });
+  var tyScreen = document.getElementById('screen-thankyou');
+  if (tyScreen) observer.observe(tyScreen, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+
+</body>
+</html>
