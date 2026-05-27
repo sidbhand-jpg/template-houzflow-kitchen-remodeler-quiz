@@ -1,160 +1,167 @@
-/**
- * ============================================================
- *  FUNNEL CONFIGURATION — Edit this file to customize everything
- *  This is the ONLY file you need to touch.
- * ============================================================
- */
+// ============================================================
+//  PAINTING CONTRACTOR QUIZ FUNNEL — CONFIG
+//  Edit everything here. Never touch index.html between clients.
+// ============================================================
 
 const CONFIG = {
 
-  // ----------------------------------------------------------
-  // BUSINESS INFO
-  // ----------------------------------------------------------
-  businessName: "PaintPro",
-  logoUrl: "",                        // Image URL e.g. "https://yourdomain.com/logo.png"
-                                      // Leave blank to show the default paint emoji icon
+  // ── BUSINESS INFO ─────────────────────────────────────────
+  businessName:  "ProPaint Co.",
+  tagline:       "Professional Painting Services",
+  phone:         "+1 (555) 123-4567",
+  businessHours: "Mon–Fri 7am–6pm, Sat 8am–2pm",
 
-  // ----------------------------------------------------------
-  // INTEGRATIONS
-  // ----------------------------------------------------------
-  webhookUrl: "https://your-webhook-url.com/painting-leads",  // ← REPLACE with your webhook
-  redirectUrl: "",                    // Optional: page to redirect to after submission
-                                      // Leave blank to stay on thank-you screen
+  // Logo: URL or relative path. Leave "" to show text + icon fallback.
+  logoUrl: "",
+  logoAlt: "ProPaint Co. Logo",
 
-  // ----------------------------------------------------------
-  // PHONE (shown on thank-you page)
-  // ----------------------------------------------------------
-  phone: {
-    display:          "(555) 123-4567",     // Text shown on the Call Now button
-    tel:              "+15551234567",        // Dialable — no spaces, include country code
-    businessHoursText: "Want to speak to someone right now? Call us during business hours.",
-    businessHours:    "Mon–Fri: 8am – 6pm  •  Sat: 9am – 3pm",
-  },
-
-  // ----------------------------------------------------------
-  // COLORS
-  // ----------------------------------------------------------
+  // ── COLORS ───────────────────────────────────────────────
   colors: {
-    primary:     "#1E6BFF",   // Buttons, progress bar, links
-    primaryDark: "#0F52D9",   // Button hover state
-    accent:      "#FF6B1E",   // Call Now button color
-    bg:          "#F0F4FF",   // Page background
-    card:        "#ffffff",   // Cards and input backgrounds
-    text:        "#0D1B2A",   // Primary text
-    muted:       "#5A6A7E",   // Hints, labels, secondary text
-    border:      "#DDE3F0",   // Card borders and dividers
+    primary:      "#2563EB",   // main accent — buttons, highlights
+    primaryDark:  "#1D4ED8",   // hover state
+    primaryLight: "#3B82F6",   // lighter accent
+    bg:           "#FFFFFF",   // page background
+    surface:      "#F8FAFC",   // card / input background
+    text:         "#0F172A",   // body text
+    textMuted:    "#64748B",   // secondary text
+    border:       "#E2E8F0",   // borders / dividers
+    success:      "#16A34A",   // thank-you checkmark
+    // Lander gradient — two stops for the hero section background
+    landerGradFrom: "#0F172A",
+    landerGradTo:   "#1E3A5F",
   },
 
-  // ----------------------------------------------------------
-  // HERO PAGE
-  // ----------------------------------------------------------
-  hero: {
-    badge:             "Local Discount Available",
-    headline:          "See If Your Painting Project Qualifies For Our",
-    headlineHighlight: "Local Discount",
-    sub:               "Answer 6 quick questions in under 60 seconds and get a fast, discounted quote.",
-    image:             "https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=800&q=80",
-    ctaText:           "Start My Free Quote",
-    disclaimer:        "Takes < 60 Seconds  •  Free Quote  •  No Obligation",
-    trustBadges: [
-      "⭐ Top Rated",
-      "🛡️ Licensed & Insured",
-      "✅ 500+ Projects",
+  // ── FONTS ────────────────────────────────────────────────
+  headingFont: "Sora",
+  bodyFont:    "Inter",
+
+  // ── LANDER SECTION ───────────────────────────────────────
+  // Shown before the quiz starts — full-page offer + crew photo + CTA
+  lander: {
+    badge:        "Free Estimate — No Obligation",
+    headline:     "Get a Free Painting Estimate in 60 Seconds",
+    subheadline:  "Interior, exterior, or commercial — we handle it all. Tell us about your project and we'll get back to you with a no-obligation quote, fast.",
+    bulletPoints: [
+      "✅ Licensed & insured crew",
+      "✅ Same-day estimates available",
+      "✅ Clean job sites, every time",
     ],
+    ctaLabel:     "Get My Free Estimate →",
+    // Crew photo — swap for a real image URL before going live
+    // Recommended size: 800×600px or wider, good quality
+    crewImageUrl: "https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=800&q=80",
+    crewImageAlt: "Professional painting crew on the job",
+    // Small trust line under the button
+    trustNote:    "Join 500+ homeowners & businesses we've served",
   },
 
-  // ----------------------------------------------------------
-  // QUIZ STEPS
-  // type: "single"   → radio-style option cards (auto-advances on selection)
-  // type: "contact"  → name / phone / email / zip input fields
-  // You can add, remove, or reorder steps freely.
-  // ----------------------------------------------------------
-  quiz: [
+  // ── QUIZ QUESTIONS ───────────────────────────────────────
+  // type: "image-grid" | "button-list"
+  // image-grid: 2-column grid with photos — best for visual choices
+  // button-list: stacked full-width buttons — best for non-visual choices
+  questions: [
     {
-      id: "project_type",
-      emoji: "🎨",
-      question: "What type of painting project do you need?",
-      hint: "Select the option that best describes your project.",
-      type: "single",
+      id:       "service_type",
+      progress: "Question 1 of 5",
+      question: "What type of painting do you need?",
+      type:     "image-grid",
       options: [
-        { icon: "🏠", label: "Interior Painting",   sub: "Rooms, ceilings, trim" },
-        { icon: "🏡", label: "Exterior Painting",   sub: "Siding, shutters, deck" },
-        { icon: "🚪", label: "Cabinet Painting",    sub: "Kitchen or bathroom cabinets" },
-        { icon: "🏢", label: "Commercial Painting", sub: "Office or commercial space" },
+        { label: "Interior",   emoji: "🛋️", image: "https://images.unsplash.com/photo-1562663474-6cbb3eaa4d14?w=400&q=80" },
+        { label: "Exterior",   emoji: "🏡", image: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=400&q=80" },
+        { label: "Commercial", emoji: "🏢", image: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80" },
+        { label: "Both Int. & Ext.", emoji: "🏘️", image: "https://images.unsplash.com/photo-1523217582562-09d0def993a6?w=400&q=80" },
       ],
     },
     {
-      id: "area_size",
-      emoji: "📐",
-      question: "What's the approximate area size?",
-      hint: "This helps us estimate the scope and cost.",
-      type: "single",
+      id:       "property_type",
+      progress: "Question 2 of 5",
+      question: "What best describes your property?",
+      type:     "button-list",
       options: [
-        { icon: "🛏️", label: "1–2 Rooms",         sub: "Up to 500 sq ft" },
-        { icon: "🏠", label: "3–5 Rooms",          sub: "500–1,200 sq ft" },
-        { icon: "🏘️", label: "Whole House",        sub: "1,200–2,500 sq ft" },
-        { icon: "🏗️", label: "Large / Commercial", sub: "2,500+ sq ft" },
+        { label: "Single-family home",  emoji: "🏠" },
+        { label: "Condo / townhouse",   emoji: "🏙️" },
+        { label: "Multi-unit building", emoji: "🏗️" },
+        { label: "Commercial space",    emoji: "🏢" },
       ],
     },
     {
-      id: "current_condition",
-      emoji: "🔍",
-      question: "What's the current condition of the surfaces?",
-      hint: "Be honest — we'll factor this into your quote.",
-      type: "single",
+      id:       "scope",
+      progress: "Question 3 of 5",
+      question: "How many rooms or areas need painting?",
+      type:     "button-list",
       options: [
-        { icon: "✨", label: "Excellent", sub: "Just need a color refresh" },
-        { icon: "👍", label: "Good",      sub: "Minor scuffs or fading" },
-        { icon: "🔧", label: "Fair",      sub: "Some peeling or damage" },
-        { icon: "🆘", label: "Poor",      sub: "Major repairs needed" },
+        { label: "1–2 rooms",          emoji: "🚪" },
+        { label: "3–5 rooms",          emoji: "🏠" },
+        { label: "Whole house / unit",  emoji: "🏡" },
+        { label: "Full commercial job", emoji: "🏢" },
       ],
     },
     {
-      id: "timeline",
-      emoji: "📅",
-      question: "When would you like to get started?",
-      hint: "We'll check availability based on your preference.",
-      type: "single",
+      id:       "timeline",
+      progress: "Question 4 of 5",
+      question: "When are you looking to get started?",
+      type:     "button-list",
       options: [
-        { icon: "⚡", label: "ASAP",           sub: "Within the next 1–2 weeks" },
-        { icon: "📆", label: "Next Month",     sub: "Flexible on exact date" },
-        { icon: "🗓️", label: "2–3 Months",   sub: "Still planning" },
-        { icon: "🔮", label: "Just Exploring", sub: "No rush, getting quotes" },
+        { label: "As soon as possible",  emoji: "⚡" },
+        { label: "Within 4–6 weeks",     emoji: "🗓️" },
+        { label: "Within 3–6 months",    emoji: "📆" },
+        { label: "Just getting quotes",  emoji: "👀" },
       ],
     },
     {
-      id: "budget",
-      emoji: "💰",
-      question: "What's your estimated budget range?",
-      hint: "This helps us tailor the right package for you.",
-      type: "single",
+      id:       "budget",
+      progress: "Question 5 of 5",
+      question: "What's your approximate budget?",
+      type:     "button-list",
       options: [
-        { icon: "💵", label: "Under $1,000",    sub: "Small scope project" },
-        { icon: "💴", label: "$1,000 – $3,000", sub: "Mid-size project" },
-        { icon: "💷", label: "$3,000 – $7,000", sub: "Large project" },
-        { icon: "💎", label: "$7,000+",          sub: "Whole home or commercial" },
+        { label: "Under $1,000",        emoji: "💰" },
+        { label: "$1,000 – $3,000",     emoji: "💵" },
+        { label: "$3,000 – $7,500",     emoji: "💳" },
+        { label: "$7,500+",             emoji: "🏦" },
       ],
-    },
-    {
-      id: "contact",
-      emoji: "📋",
-      question: "Where should we send your quote?",
-      hint: "We'll reach out within 24 hours — no spam, ever.",
-      type: "contact",
     },
   ],
 
-  // ----------------------------------------------------------
-  // THANK YOU PAGE
-  // ----------------------------------------------------------
-  thankYou: {
-    headline: "You're All Set! 🎉",
-    sub: "We've received your details and will contact you within 24 hours with your personalized quote.",
-    nextSteps: [
-      "Our team reviews your project details",
-      "We prepare a customized quote for you",
-      "You receive a call or text within 24 hours",
+  // ── FORM / CONTACT STEP ──────────────────────────────────
+  form: {
+    eyebrow:  "Almost done! 🎉",
+    headline: "Where should we send your free estimate?",
+    subtext:  "We'll review your project details and reach out within 1 business day.",
+    // Zip code is collected separately — always shown, always required
+    zipPlaceholder: "ZIP / Postal code",
+    fields: [
+      { name: "name",  placeholder: "First & last name", type: "text",  required: true },
+      { name: "email", placeholder: "Email address",      type: "email", required: true },
+      { name: "phone", placeholder: "Phone number",       type: "tel",   required: true },
     ],
+    ctaLabel:    "Send My Free Estimate →",
+    privacyText: "We respect your privacy. No spam, ever.",
   },
 
+  // ── THANK YOU PAGE ───────────────────────────────────────
+  thankYou: {
+    headline:   "You're all set! 🙌",
+    body:       "We've received your request and will be in touch within 1 business day with your personalised painting estimate.",
+    callPrompt: "Prefer to talk now? Call us during business hours:",
+    callLabel:  "Call Us Now",
+  },
+
+  // ── TRACKING ─────────────────────────────────────────────
+  // ⚠️  REPLACE BOTH VALUES BEFORE GOING LIVE — never ship with placeholders
+  clarityId:   "YOUR_CLARITY_ID",    // clarity.microsoft.com → your project ID
+  metaPixelId: "YOUR_META_PIXEL_ID", // Meta Events Manager → your pixel ID (15–16 digits)
+
+  // ── SMS / A2P COMPLIANCE ─────────────────────────────────
+  // Required opt-in checkbox on the contact form.
+  // Keep STOP and HELP keywords intact — required for 10DLC compliance.
+  smsConsentText: "I agree to receive SMS messages from {businessName} about my estimate request. Message & data rates may apply. Reply STOP to unsubscribe or HELP for help.",
+
+  // ── WEBHOOK ──────────────────────────────────────────────
+  webhookUrl: "https://hook.eu1.make.com/YOUR_HOOK_ID",
+
+  // ── FOOTER ───────────────────────────────────────────────
+  footerLinks: [
+    { label: "Privacy Policy", href: "/privacy" },
+    { label: "Terms of Use",   href: "/terms" },
+  ],
 };
