@@ -3,7 +3,7 @@
 //  Edit everything here. Never touch index.html between clients.
 // ============================================================
 
-const CONFIG = {
+window.CONFIG = {
 
   // ── BUSINESS INFO ─────────────────────────────────────────
   businessName:  "ProPaint Co.",
