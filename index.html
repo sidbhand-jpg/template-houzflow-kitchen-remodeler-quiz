@@ -6,7 +6,42 @@
   <title>Free Painting Estimate</title>
 
   <!-- CONFIG — must load before this file -->
-  <script src="CONFIG.js"></script>
+  <script>
+    (function loadConfig() {
+      var path = window.location.pathname || '/';
+      var candidates = [];
+
+      if (path === '/' || path === '') {
+        candidates.push('/CONFIG.js');
+      } else {
+        if (path.endsWith('/')) {
+          candidates.push(path + 'CONFIG.js');
+        } else {
+          candidates.push(path + '/CONFIG.js');
+          candidates.push(path.replace(/\/[^/]*$/, '/') + 'CONFIG.js');
+        }
+        candidates.push('/CONFIG.js');
+      }
+
+      for (var i = 0; i < candidates.length; i++) {
+        var request = new XMLHttpRequest();
+
+        try {
+          request.open('GET', candidates[i], false);
+          request.send(null);
+
+          if (request.status >= 200 && request.status < 300) {
+            window.eval(request.responseText + '\n//# sourceURL=' + candidates[i]);
+            return;
+          }
+        } catch (error) {
+          // Try the next candidate path.
+        }
+      }
+
+      console.error('Failed to load CONFIG.js from expected paths:', candidates);
+    })();
+  </script>
 
   <!-- Google Fonts — injected dynamically from CONFIG -->
   <link id="gfonts" rel="stylesheet" href="" />
