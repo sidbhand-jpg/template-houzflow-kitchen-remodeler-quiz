@@ -594,12 +594,14 @@
     }
     .sms-consent-label a { color: var(--primary); text-decoration: underline; }
 
-    /* ── SMS footer disclosure ── */
-    .sms-footer-note {
+    /* ── Marketing attribution ── */
+    .marketing-credit {
       font-size: 10px; color: #aaa;
       text-align: center; margin-top: 6px;
       line-height: 1.5; padding: 0 8px;
     }
+    .marketing-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+    .marketing-credit a:hover { color: var(--primary); }
 
     /* ── Util ── */
     .text-center { text-align: center; }
@@ -662,8 +664,7 @@
   <footer id="footer">
     <div class="footer-links" id="footer-links"></div>
     <div class="footer-copy"  id="footer-copy"></div>
-    <!-- SMS / A2P DISCLOSURE -->
-    <p class="sms-footer-note" id="sms-footer-note"></p>
+    <p class="marketing-credit">Marketing by <a href="https://houzflow.com">Houzflow</a></p>
   </footer>
 
   <!-- ============================================================
@@ -776,14 +777,6 @@
     });
     document.getElementById('footer-copy').textContent =
       `© ${new Date().getFullYear()} ${C.businessName}. All rights reserved.`;
-
-    // SMS footer disclosure — rendered below copyright
-    const smsNote = document.getElementById('sms-footer-note');
-    if (smsNote) {
-      smsNote.textContent =
-        `By submitting this form you may receive SMS messages from ${C.businessName}. ` +
-        `Message & data rates may apply. Reply STOP to unsubscribe.`;
-    }
 
     // ── 7a. Attribution capture ───────────────────────────────
     // Captures UTM params, fbclid, _fbp/_fbc cookies, user agent, and a
